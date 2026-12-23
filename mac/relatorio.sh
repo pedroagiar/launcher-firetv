@@ -7,7 +7,8 @@ SAIDA="$HOME/Desktop/relatorio-launcher.txt"
 
 echo
 echo "Durante 20 segundos, aperte no controle, devagar:  +  +  −  −  mudo  «  »"
-fire shell getevent -lq > "$SAIDA.teclas" 2>&1 &
+# -tt faz o Fire Stick mandar cada tecla na hora, sem segurar.
+fire shell -tt getevent -lq > "$SAIDA.teclas" 2>&1 &
 ESCUTA=$!
 sleep 20
 kill "$ESCUTA" 2>/dev/null || true
@@ -15,7 +16,7 @@ wait "$ESCUTA" 2>/dev/null || true
 
 {
   echo "== Botões que o Fire Stick recebeu"
-  grep KEY_ "$SAIDA.teclas" | grep DOWN || echo "nenhum"
+  tr -d '\r' < "$SAIDA.teclas" | grep -E '(KEY|BTN)_[A-Z0-9_]+ +DOWN *$' || echo "nenhum"
   echo
   echo "== Histórico do app"
   fire shell run-as "$PACOTE" cat files/relatorio.txt

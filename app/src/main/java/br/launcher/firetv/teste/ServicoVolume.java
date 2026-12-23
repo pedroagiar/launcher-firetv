@@ -55,6 +55,7 @@ public class ServicoVolume extends AccessibilityService {
     }
 
     private void mostrarBarra(int nivel) {
+        if (TelaTeste.visivel) return; // a tela de teste já tem a sua barra
         WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         if (barra == null) barra = new BarraVolume(this);
         barra.setNivel(nivel);

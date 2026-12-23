@@ -13,17 +13,17 @@ PY
 }
 adb root; sleep 3; adb wait-for-device
 adb shell ls -l /dev/uhid /system/bin/hid || true
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell settings put secure enabled_accessibility_services $P/$P.ServicoVolume
-adb shell settings put secure accessibility_enabled 1
+export ANDROID_SERIAL=emulator-5554
+mkdir -p /tmp/pacote ~/Desktop
+cp app/build/outputs/apk/debug/app-debug.apk /tmp/pacote/teste-launcher.apk; cp mac/*.sh /tmp/pacote/
+bash /tmp/pacote/instalar.sh 127.0.0.1
 adb shell am start -W -n $P/.TelaTeste
 sleep 4
 echo "=== TECLAS QUE O APARELHO RECEBE"
-(adb shell timeout 14 getevent -l > /tmp/teclas.txt 2>&1 || true) &
-sleep 1
-botoes menos mais mudo voltar avancar
+(sleep 6; botoes menos mais mudo mudo voltar avancar) &
+bash /tmp/pacote/relatorio.sh 127.0.0.1
 wait
-grep KEY_ /tmp/teclas.txt || true
+sed '/== Hist/q' ~/Desktop/relatorio-launcher.txt
 adb shell input keyevent DPAD_DOWN; adb shell input keyevent DPAD_DOWN
 adb shell input keyevent DPAD_CENTER           # liga volume em « e »
 sleep 1
@@ -40,4 +40,5 @@ adb shell run-as $P cat files/relatorio.txt
 echo "=== FALHAS"
 adb logcat -d -s AndroidRuntime:E | grep -A15 "Process: $P" || echo nenhuma
 adb shell pidof $P >/dev/null
+bash /tmp/pacote/desinstalar.sh 127.0.0.1
 echo "=== FIM"
