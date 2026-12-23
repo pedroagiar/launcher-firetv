@@ -92,11 +92,12 @@ public class TelaTeste extends Activity {
         super.onDestroy();
     }
 
-    /** Se o serviço não estiver ligado, a própria tela ainda tenta ouvir os botões. */
+    /** A própria tela também ouve os botões, para sabermos por onde eles chegam. */
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         boolean mais = k == KeyEvent.KEYCODE_VOLUME_UP, menos = k == KeyEvent.KEYCODE_VOLUME_DOWN;
-        if (!ServicoVolume.ativo && e.getAction() == KeyEvent.ACTION_DOWN) {
+        // Tecla de volume que chega aqui não passou pelo serviço, então tratamos na tela.
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (mais || menos || !ServicoVolume.ativo)) {
             if (mais || menos) MotorVolume.get(this).mudar(mais ? MotorVolume.PASSO : -MotorVolume.PASSO);
             if (e.getRepeatCount() == 0) Registro.tecla(this, "tela", e, "");
             atualizar();

@@ -2,6 +2,7 @@ name: Testar no simulador
 
 on:
   push:
+    paths: ['app/**', 'testes/**', '.github/workflows/simulador.yml']
   workflow_dispatch:
 
 permissions:
