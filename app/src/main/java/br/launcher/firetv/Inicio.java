@@ -80,6 +80,7 @@ public class Inicio extends Activity {
 
     @Override protected void onStart() {
         super.onStart();
+        Dados.acertarFuso();
         carregarApps();
         mostrarDados();
         bater();
@@ -162,6 +163,7 @@ public class Inicio extends Activity {
     // ---------- dados
 
     private void bater() {
+        Dados.acertarFuso();
         Date d = new Date();
         hora.setText(new SimpleDateFormat("HH:mm", Dados.BR).format(d));
         dia.setText(Clima.maiuscula(new SimpleDateFormat("EEEE, d 'de' MMMM", Dados.BR).format(d)));

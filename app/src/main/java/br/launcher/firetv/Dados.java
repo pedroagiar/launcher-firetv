@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.regex.Pattern;
 
 /**
@@ -194,6 +195,12 @@ final class Dados {
 
     private void valor(String chave, double v, double pct) throws JSONException {
         guardar(chave, new JSONObject().put("valor", v).put("pct", pct));
+    }
+
+    /** Android antigo ainda adianta o relógio no "horário de verão", que acabou em 2019. */
+    static void acertarFuso() {
+        if (TimeZone.getDefault().getID().equals("America/Sao_Paulo"))
+            TimeZone.setDefault(TimeZone.getTimeZone("GMT-03:00"));
     }
 
     static String numero(double v, int casas) {

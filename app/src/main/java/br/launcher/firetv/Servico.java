@@ -43,6 +43,7 @@ public class Servico extends AccessibilityService {
     static boolean homeNosso(Context c) { return ajustes(c).getBoolean("home", true); }
 
     @Override protected void onServiceConnected() {
+        Dados.acertarFuso();
         ativo = true;
         vivo = this;
         ResolveInfo r = getPackageManager().resolveActivity(
