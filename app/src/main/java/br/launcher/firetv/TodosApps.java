@@ -35,8 +35,8 @@ public class TodosApps extends Activity {
         if (!escolhendo) {
             LinearLayout f = Ui.pilha(this, false);
             f.setPadding(0, px(36), 0, 0);
-            f.addView(chave("Volume nos botões « e »", "setas"), margem());
-            f.addView(chave("Botão Home abre o launcher", "home"), margem());
+            f.addView(chave("Volume em « e »", "setas"), margem());
+            f.addView(chave("Home abre o launcher", "home"), margem());
             TextView s = pilula();
             s.setText("Configurações do Fire TV");
             s.setOnClickListener(v -> {
@@ -47,6 +47,13 @@ public class TodosApps extends Activity {
                 }
             });
             f.addView(s, margem());
+            TextView z = pilula();
+            z.setText("Tela da Amazon");
+            z.setOnClickListener(v -> {
+                Servico.abrirAmazon(this);
+                finish();
+            });
+            f.addView(z, margem());
             t.addView(f);
         }
 

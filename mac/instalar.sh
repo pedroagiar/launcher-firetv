@@ -12,6 +12,10 @@ OUTROS="$(outros_servicos)"
 fire shell settings put secure enabled_accessibility_services "${OUTROS:+$OUTROS:}$SERVICO"
 fire shell settings put secure accessibility_enabled 1
 
+# Deixa o launcher abrir na hora depois do Home, em vez de esperar 5 segundos.
+ALARMES="$(outros_alarmes)"
+fire shell settings put global alarm_manager_constants "'${ALARMES:+$ALARMES,}min_futurity=0'"
+
 # O app de teste usa o mesmo controle de som: os dois juntos baixariam o volume em dobro.
 if fire shell pm list packages | tr -d '\r' | grep -qx "package:$PACOTE.teste"; then
   echo "Removendo o app de teste antigo..."

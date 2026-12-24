@@ -21,6 +21,9 @@ cp app/build/outputs/apk/debug/app-debug.apk /tmp/pacote/launcher.apk; cp mac/*.
 bash /tmp/pacote/instalar.sh 127.0.0.1
 sleep 35
 echo "=== INICIO"
+for u in https://forbes.com.br/feed/ https://feeds.folha.uol.com.br/emcimadahora/rss091.xml; do
+  echo "Seções em $u"; curl -sL -A Mozilla/5.0 "$u" | grep -oE '(forbes.com.br|folha.uol.com.br)/[a-z-]+/' | sort | uniq -c | sort -rn | head -14
+done
 frente
 foto A
 tecla DPAD_RIGHT DPAD_RIGHT; foto B
@@ -28,11 +31,25 @@ tecla DPAD_RIGHT; foto C
 tecla DPAD_LEFT DPAD_CENTER; sleep 1; foto D
 tecla BACK DPAD_DOWN DPAD_DOWN DPAD_DOWN; sleep 1; foto E
 tecla MENU; sleep 2; foto F
-echo "=== HOME DENTRO DE OUTRO APP"
-adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 3; frente
-(sleep 4; foto G) & botoes voltar voltar voltar; wait
-botoes home; sleep 2; frente
-botoes home_longo; sleep 2; frente                 # segurar abre a tela original
+echo "=== HOME QUE NAO CHEGA AO APP (como no Fire OS)"
+adb shell settings get global alarm_manager_constants
+for i in 1 2 3; do
+  adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 7
+  adb shell input keyevent HOME                    # "input" não passa pelo serviço
+  sleep 2; frente
+  sleep 2
+done
+echo "=== TELA DA AMAZON PELO MENU"
+tecla MENU; sleep 2; foto F
+tecla DPAD_UP DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_CENTER; sleep 4; frente
+adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 7
+(sleep 4; foto G) & botoes voltar voltar; wait
+adb shell input keyevent HOME; sleep 2; frente
+echo "=== REPOUSO"
+tecla DPAD_UP DPAD_UP DPAD_UP DPAD_UP; sleep 1; foto H
+tecla DPAD_CENTER; sleep 5
+adb shell dumpsys power | grep -E 'mWakefulness='
+tecla WAKEUP; sleep 3; adb shell dumpsys power | grep -E 'mWakefulness='; frente
 echo "=== RELATORIO"
 adb shell run-as $P cat files/relatorio.txt
 echo "=== DADOS"
@@ -40,7 +57,7 @@ adb shell run-as $P cat files/dados.json | python3 -c "
 import json,sys; d=json.load(sys.stdin); d.pop('clima',None); print(json.dumps(d,ensure_ascii=False,indent=1))"
 echo "=== MEMORIA"
 adb shell dumpsys meminfo $P | grep -E 'TOTAL|Graphics' | head -3
+bash /tmp/pacote/desinstalar.sh 127.0.0.1 | tail -1; adb shell settings get global alarm_manager_constants
 echo "=== FALHAS"
 adb logcat -d -s AndroidRuntime:E | grep -A15 "Process: $P" || echo nenhuma
-adb shell pidof $P >/dev/null
 echo "=== FIM"

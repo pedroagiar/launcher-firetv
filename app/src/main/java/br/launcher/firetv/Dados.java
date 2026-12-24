@@ -21,8 +21,15 @@ import java.nio.file.Files;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Busca notícias, clima e economia. Cada fonte falha sozinha: quando uma não
@@ -30,11 +37,24 @@ import java.util.Locale;
  */
 final class Dados {
     static final Locale BR = new Locale("pt", "BR");
-    private static final String[][] FEEDS = {
-        {"g1", "https://g1.globo.com/rss/g1/"},
-        {"Forbes", "https://forbes.com.br/feed/"},
-        {"Folha", "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml"},
+    static final String[] TEMAS = {"Economia", "Política", "Rio"};
+    private static final String FOLHA = "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml";
+    /** Para cada tema: veículo, endereço e trecho que o link precisa ter. */
+    private static final String[][][] FEEDS = {
+        {
+            {"Forbes", "https://forbes.com.br/feed/", "/(forbes-money|negocios|economia|forbes-collab)/"},
+            {"Folha", FOLHA, "/mercado/"},
+            {"g1", "https://g1.globo.com/rss/g1/economia/", ""},
+        },
+        {
+            {"Folha", FOLHA, "/poder/"},
+            {"g1", "https://g1.globo.com/rss/g1/politica/", ""},
+        },
+        {
+            {"g1", "https://g1.globo.com/rss/g1/rio-de-janeiro/", ""},
+        },
     };
+    private static final long DIA = 24 * 3600_000L;
     // Rio de Janeiro
     private static final String CLIMA = "https://api.open-meteo.com/v1/forecast?latitude=-22.9068&longitude=-43.1729"
             + "&current=temperature_2m,weather_code,is_day"
@@ -57,13 +77,13 @@ final class Dados {
 
     synchronized JSONObject ler(String chave) { return tudo.optJSONObject(chave); }
 
-    JSONObject noticia(int i) { return ler("noticia_" + FEEDS[i][0]); }
+    JSONObject noticia(int tema) { return ler("tema_" + tema); }
 
     private interface Busca { void ir() throws Exception; }
 
     /** Roda fora da linha principal. */
     void atualizar() {
-        for (String[] f : FEEDS) tentar(f[0], () -> guardar("noticia_" + f[0], maisNova(f[0], baixar(f[1], null))));
+        noticias();
         tentar("clima", () -> guardar("clima", json(baixar(CLIMA, null))));
         tentar("moedas", this::moedas);
         tentar("selic", this::selic);
@@ -74,6 +94,32 @@ final class Dados {
             } catch (IOException e) {
                 Registro.add(c, "Não guardei os dados: " + e.getMessage());
             }
+        }
+    }
+
+    /** Pega a mais nova de cada veículo e reveza entre eles a cada atualização. */
+    private void noticias() {
+        Map<String, byte[]> baixados = new HashMap<>();
+        long vez = System.currentTimeMillis() / 600_000;
+        for (int t = 0; t < FEEDS.length; t++) {
+            int tema = t;
+            List<JSONObject> achadas = new ArrayList<>();
+            for (String[] f : FEEDS[t]) {
+                tentar(TEMAS[t] + ", " + f[0], () -> {
+                    if (!baixados.containsKey(f[1])) baixados.put(f[1], baixar(f[1], null));
+                    achadas.add(maisNova(f[0], f[2], baixados.get(f[1])).put("tema", TEMAS[tema]));
+                });
+            }
+            if (achadas.isEmpty()) continue;
+            JSONObject escolhida = null;
+            for (int k = 0; k < achadas.size() && escolhida == null; k++) {
+                JSONObject n = achadas.get((int) ((vez + k) % achadas.size()));
+                if (System.currentTimeMillis() - n.optLong("quando") < DIA) escolhida = n;
+            }
+            if (escolhida == null) // todas de ontem ou antes: fica a menos velha
+                escolhida = Collections.max(achadas, Comparator.comparingLong(n -> n.optLong("quando")));
+            JSONObject e = escolhida;
+            tentar(TEMAS[t] + " escolhida: " + e.optString("veiculo"), () -> guardar("tema_" + tema, e));
         }
     }
 
@@ -148,7 +194,8 @@ final class Dados {
 
     // ---------- notícias
 
-    private static JSONObject maisNova(String veiculo, byte[] dados) throws Exception {
+    private static JSONObject maisNova(String veiculo, String trecho, byte[] dados) throws Exception {
+        Pattern filtro = Pattern.compile(trecho);
         XmlPullParser x = Xml.newPullParser();
         x.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
         x.setInput(new ByteArrayInputStream(dados), null);
@@ -158,7 +205,8 @@ final class Dados {
         for (int t = x.getEventType(); t != XmlPullParser.END_DOCUMENT; t = x.next()) {
             if (t == XmlPullParser.END_TAG && "item".equals(x.getName())) {
                 dentro = false;
-                boolean valida = !titulo.isEmpty() && link.startsWith("https://");
+                boolean valida = !titulo.isEmpty() && link.startsWith("https://")
+                        && (trecho.isEmpty() || filtro.matcher(link).find());
                 if (valida && quando > melhor && quando <= System.currentTimeMillis() + 3600_000) {
                     melhor = quando;
                     melhorTitulo = titulo;
@@ -184,7 +232,7 @@ final class Dados {
                 default: break;
             }
         }
-        if (melhorTitulo == null) throw new IOException("nenhuma notícia no feed");
+        if (melhorTitulo == null) throw new IOException("nenhuma notícia desse tema");
         return new JSONObject().put("veiculo", veiculo).put("titulo", melhorTitulo).put("lead", melhorLead)
                 .put("link", melhorLink).put("quando", melhor);
     }
@@ -237,7 +285,7 @@ final class Dados {
         HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
         h.setConnectTimeout(10000);
         h.setReadTimeout(15000);
-        h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 9) LauncherFireTV/0.2");
+        h.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 9) LauncherFireTV/0.3");
         if (chave != null) h.setRequestProperty("Authorization", "Bearer " + chave);
         try {
             int codigo = h.getResponseCode();

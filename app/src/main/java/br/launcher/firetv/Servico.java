@@ -1,9 +1,13 @@
 package br.launcher.firetv;
 
 import android.accessibilityservice.AccessibilityService;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.Looper;
@@ -26,12 +30,24 @@ public class Servico extends AccessibilityService {
     private BarraVolume barra;
     private boolean naTela, homeSegurado;
 
+    private static Servico vivo;
+    /** A pessoa pediu a tela da Amazon: não puxa de volta enquanto ela estiver nela. */
+    private static boolean amazonLiberada;
+    /** Quando a tela da Amazon apareceu, para medir a volta. */
+    static long chamadoEm;
+    private String telaOriginal = "";
+
     static SharedPreferences ajustes(Context c) { return c.getSharedPreferences("ajustes", MODE_PRIVATE); }
     static boolean volumeNasSetas(Context c) { return ajustes(c).getBoolean("setas", true); }
     static boolean homeNosso(Context c) { return ajustes(c).getBoolean("home", true); }
 
     @Override protected void onServiceConnected() {
         ativo = true;
+        vivo = this;
+        ResolveInfo r = getPackageManager().resolveActivity(
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+        if (r != null) telaOriginal = r.activityInfo.packageName;
+        Registro.add(this, "Tela inicial original: " + telaOriginal);
         MotorVolume.get(this).iniciar();
         Registro.add(this, "Serviço ligado. Volume: " + MotorVolume.get(this).estado());
         // Fire Stick acabou de ligar: começa já no nosso launcher.
@@ -108,11 +124,57 @@ public class Servico extends AccessibilityService {
         naTela = false;
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent e) { }
+    /**
+     * O Fire OS não entrega o botão Home aos apps. Então, quando a tela da Amazon
+     * aparece, chamamos a nossa por cima.
+     */
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) {
+        if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null) return;
+        String pacote = e.getPackageName().toString(), classe = String.valueOf(e.getClassName());
+        if (pacote.equals(telaOriginal) || pacote.equals("com.amazon.tv.launcher")) {
+            Registro.add(this, "Tela original na frente: " + pacote + " " + classe);
+            boolean menuRapido = classe.matches("(?i).*(dialog|hud|quick|popup|menu).*");
+            if (homeNosso(this) && !amazonLiberada && !menuRapido) chamarInicio();
+        } else if (!pacote.equals(getPackageName()) && !pacote.equals("com.android.systemui")) {
+            amazonLiberada = false;
+            alarme().cancel(pedido());
+        }
+    }
+
+    /**
+     * Logo depois do Home, o Android segura por 5 segundos as telas abertas por apps.
+     * Um alarme é disparado pelo próprio sistema, que não tem essa trava.
+     * O instalar.sh zera a espera mínima dos alarmes (min_futurity).
+     */
+    private void chamarInicio() {
+        chamadoEm = SystemClock.elapsedRealtime();
+        alarme().setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, chamadoEm, pedido());
+    }
+
+    private AlarmManager alarme() { return (AlarmManager) getSystemService(ALARM_SERVICE); }
+
+    private PendingIntent pedido() {
+        return PendingIntent.getActivity(this, 1, new Intent(this, Inicio.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    static void abrirAmazon(Context c) {
+        amazonLiberada = true;
+        c.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    /** Põe o Fire Stick para dormir. Devolve false se o serviço não estiver ligado. */
+    static boolean repousar() {
+        return vivo != null && vivo.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+    }
+
     @Override public void onInterrupt() { }
 
     @Override public void onDestroy() {
         ativo = false;
+        vivo = null;
+        alarme().cancel(pedido());
         mao.removeCallbacksAndMessages(null);
         tirarBarra();
         MotorVolume.get(this).parar();

@@ -3,13 +3,18 @@ package br.launcher.firetv;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
+import android.text.SpannableString;
+import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -50,6 +55,9 @@ public class Inicio extends Activity {
     private TextView nTitulo, nLead, nFonte;
     private Qr qr;
     private int aberta = -1;
+    private View escuro;
+    private ImageView repouso;
+    private final Runnable conferirRepouso = this::escurecerSePreciso;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -61,6 +69,11 @@ public class Inicio extends Activity {
         telaNoticia.setVisibility(View.GONE);
         raiz.addView(telaInicial);
         raiz.addView(telaNoticia);
+        escuro = new View(this);
+        escuro.setBackgroundColor(0xFF000000);
+        escuro.setFocusable(true);
+        escuro.setVisibility(View.GONE);
+        raiz.addView(escuro);
         setContentView(raiz);
         linhas[0].requestFocus();
     }
@@ -73,8 +86,18 @@ public class Inicio extends Activity {
         painel.ligar();
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (Servico.chamadoEm > 0) {
+            Registro.add(this, "Launcher de volta em " + (SystemClock.elapsedRealtime() - Servico.chamadoEm) + " ms");
+            Servico.chamadoEm = 0;
+        }
+    }
+
     @Override protected void onStop() {
         mao.removeCallbacks(relogio);
+        mao.removeCallbacks(conferirRepouso);
+        clarear();
         painel.desligar();
         super.onStop();
     }
@@ -89,6 +112,39 @@ public class Inicio extends Activity {
         super.onNewIntent(i);
         fechar();
         linhas[0].requestFocus();
+    }
+
+    // ---------- repouso
+
+    private void repousar() {
+        boolean ok = Servico.repousar();
+        Registro.add(this, "Repouso pedido: " + (ok ? "aceito" : "recusado"));
+        // Se em 2,5 s o aparelho não dormiu, ao menos a tela fica toda preta.
+        mao.postDelayed(conferirRepouso, ok ? 2500 : 0);
+    }
+
+    private void escurecerSePreciso() {
+        if (!((PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) return;
+        Registro.add(this, "O aparelho não dormiu. Tela preta no lugar.");
+        escuro.setVisibility(View.VISIBLE);
+        escuro.requestFocus();
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // sem protetor de tela por cima
+    }
+
+    private void clarear() {
+        if (escuro.getVisibility() != View.VISIBLE) return;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        escuro.setVisibility(View.GONE);
+        repouso.requestFocus();
+    }
+
+    /** Com a tela preta, qualquer botão só acende de novo. */
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (escuro.getVisibility() == View.VISIBLE) {
+            if (e.getAction() == KeyEvent.ACTION_UP) clarear();
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     @Override public void onBackPressed() {
@@ -183,6 +239,23 @@ public class Inicio extends Activity {
         frase = Ui.texto(this, "", 32, 400, Ui.CINZA);
         frase.setPadding(0, px(20), 0, 0);
         dir.addView(frase);
+        LinearLayout.LayoutParams rl = Ui.lp(px(88), px(88));
+        rl.topMargin = px(20);
+        rl.rightMargin = px(56);
+        repouso = new ImageView(this);
+        repouso.setImageResource(R.drawable.ic_repouso);
+        repouso.setContentDescription("Repouso");
+        repouso.setPadding(px(22), px(22), px(22), px(22));
+        repouso.setFocusable(true);
+        repouso.setClickable(true);
+        repouso.setOnClickListener(v -> repousar());
+        View.OnFocusChangeListener rf = (v, tem) -> {
+            v.setBackground(Ui.caixa(this, tem ? Ui.BRANCO : Ui.BLOCO, 44));
+            repouso.setColorFilter(tem ? 0xFF000000 : Ui.BRANCO);
+        };
+        rf.onFocusChange(repouso, false);
+        repouso.setOnFocusChangeListener(rf);
+        topo.addView(repouso, rl);
         topo.addView(dir);
         t.addView(topo, Ui.lp(MATCH_PARENT, WRAP_CONTENT));
 
@@ -207,6 +280,14 @@ public class Inicio extends Activity {
         pl.rightMargin = -px(32);
         meio.addView(painel, pl);
         t.addView(meio, Ui.lp(MATCH_PARENT, WRAP_CONTENT));
+        // Para cima, tanto das notícias quanto do painel, chega ao botão de repouso.
+        repouso.setId(View.generateViewId());
+        painel.setId(View.generateViewId());
+        linhas[0].setId(View.generateViewId());
+        linhas[0].setNextFocusUpId(repouso.getId());
+        painel.setNextFocusUpId(repouso.getId());
+        repouso.setNextFocusDownId(painel.getId());
+        repouso.setNextFocusLeftId(linhas[0].getId());
         t.addView(Ui.vazio(this), Ui.lp(0, 0, 1));
 
         LinearLayout fila = Ui.pilha(this, false);
@@ -233,6 +314,13 @@ public class Inicio extends Activity {
                 Toast.LENGTH_LONG).show();
     }
 
+    /** "Economia" em destaque, seguido da fonte e da hora. */
+    private static CharSequence tema(JSONObject n) {
+        SpannableString s = new SpannableString(n.optString("tema") + "   " + Dados.fonte(n));
+        s.setSpan(new StyleSpan(Typeface.BOLD), 0, n.optString("tema").length(), 0);
+        return s;
+    }
+
     /** Uma manchete na tela inicial. */
     private static final class Linha extends LinearLayout {
         private final TextView titulo, fonte;
@@ -255,7 +343,7 @@ public class Inicio extends Activity {
         void mostrar(JSONObject n) {
             if (n == null) return;
             titulo.setText(n.optString("titulo"));
-            fonte.setText(Dados.fonte(n));
+            fonte.setText(tema(n));
         }
 
         @Override protected void onFocusChanged(boolean tem, int d, android.graphics.Rect r) {
@@ -312,7 +400,7 @@ public class Inicio extends Activity {
         nTitulo.setText(n.optString("titulo"));
         nLead.setText(n.optString("lead"));
         nLead.setVisibility(n.optString("lead").isEmpty() ? View.GONE : View.VISIBLE);
-        nFonte.setText(Dados.fonte(n));
+        nFonte.setText(tema(n));
         qr.setLink(n.optString("link"));
         telaInicial.setVisibility(View.GONE);
         telaNoticia.setVisibility(View.VISIBLE);

@@ -44,3 +44,9 @@ outros_servicos() {
   fire shell settings get secure enabled_accessibility_services | tr -d '\r' | tr ':' '\n' \
     | grep -v -e "^$PACOTE/" -e "^$PACOTE.teste/" -e '^null$' -e '^$' | paste -sd: - || true
 }
+
+# Ajustes de alarme do Android, sem o nosso.
+outros_alarmes() {
+  fire shell settings get global alarm_manager_constants | tr -d '\r' | tr ',' '\n' \
+    | grep -v -e '^min_futurity=' -e '^null$' -e '^$' | paste -sd, - || true
+}
