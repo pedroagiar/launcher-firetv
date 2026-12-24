@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'launcher-firetv'
+rootProject.name = 'launcher-fire-stick-tv'
 include ':app'
