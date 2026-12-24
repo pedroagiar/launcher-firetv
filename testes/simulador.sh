@@ -21,6 +21,13 @@ cp app/build/outputs/apk/debug/app-debug.apk /tmp/pacote/launcher.apk; cp mac/*.
 bash /tmp/pacote/instalar.sh 127.0.0.1
 sleep 35
 echo "=== INICIO"
+K=alarm_manager_constants
+v() { echo "$1: [$(adb shell settings get global $K)] $(adb shell dumpsys alarm | grep -m1 min_futurity)"; }
+v "depois de instalar"
+adb shell settings put global $K min_futurity=0; v "sem aspas"
+adb shell settings put global $K min_futurity=1,min_interval=60000; v "dois valores"
+adb shell "settings put global $K 'min_futurity=0'"; v "com aspas"; sleep 2; v "2 s depois"
+adb shell settings list global | grep -i alarm || true
 for u in https://forbes.com.br/feed/ https://feeds.folha.uol.com.br/emcimadahora/rss091.xml; do
   echo "Seções em $u"; curl -sL -A Mozilla/5.0 "$u" | grep -oE '(forbes.com.br|folha.uol.com.br)/[a-z-]+/' | sort | uniq -c | sort -rn | head -14
 done

@@ -51,7 +51,8 @@ final class Dados {
             {"g1", "https://g1.globo.com/rss/g1/politica/", ""},
         },
         {
-            {"g1", "https://g1.globo.com/rss/g1/rio-de-janeiro/", ""},
+            {"g1", "https://g1.globo.com/rss/g1/rj/rio-de-janeiro/", ""},
+            {"g1", "https://g1.globo.com/rss/g1/", "g1.globo.com/rj/"},
         },
     };
     private static final long DIA = 24 * 3600_000L;
@@ -107,7 +108,17 @@ final class Dados {
             for (String[] f : FEEDS[t]) {
                 tentar(TEMAS[t] + ", " + f[0], () -> {
                     if (!baixados.containsKey(f[1])) baixados.put(f[1], baixar(f[1], null));
-                    achadas.add(maisNova(f[0], f[2], baixados.get(f[1])).put("tema", TEMAS[tema]));
+                    JSONObject n = maisNova(f[0], f[2], baixados.get(f[1])).put("tema", TEMAS[tema]);
+                    // Feed abandonado: responde, mas parou no tempo.
+                    if (System.currentTimeMillis() - n.optLong("quando") > 7 * DIA) throw new IOException("feed parado");
+                    // Dois endereços do mesmo veículo contam como um: fica a mais nova.
+                    for (JSONObject o : achadas)
+                        if (o.optString("veiculo").equals(f[0])) {
+                            if (o.optLong("quando") >= n.optLong("quando")) return;
+                            achadas.remove(o);
+                            break;
+                        }
+                    achadas.add(n);
                 });
             }
             if (achadas.isEmpty()) continue;
