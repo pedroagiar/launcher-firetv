@@ -56,6 +56,8 @@ final class Dados {
             {"g1", "https://g1.globo.com/rss/g1/", "g1.globo.com/rj/rio-de-janeiro/"},
         },
     };
+    /** Coletâneas de telejornal, galerias e transmissões. */
+    private static final Pattern NAO_E_NOTICIA = Pattern.compile("^(V[ÍI]DEOS?|FOTOS?|AO VIVO|PODCAST|ASSISTA)\\b\\s*[:;|-]");
     private static final long DIA = 24 * 3600_000L;
     // Rio de Janeiro
     private static final String CLIMA = "https://api.open-meteo.com/v1/forecast?latitude=-22.9068&longitude=-43.1729"
@@ -224,6 +226,7 @@ final class Dados {
             if (t == XmlPullParser.END_TAG && "item".equals(x.getName())) {
                 dentro = false;
                 boolean valida = !titulo.isEmpty() && link.startsWith("https://")
+                        && !NAO_E_NOTICIA.matcher(titulo).find()
                         && (trecho.isEmpty() || filtro.matcher(link).find());
                 if (valida && quando > melhor && quando <= System.currentTimeMillis() + 3600_000) {
                     melhor = quando;
