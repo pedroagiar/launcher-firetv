@@ -11,4 +11,4 @@ else
   fire shell settings put secure accessibility_enabled 0
 fi
 fire uninstall "$PACOTE"
-echo "Removido. O som volta ao volume normal."
+echo "Removido. O som e o botão Home voltam ao normal."

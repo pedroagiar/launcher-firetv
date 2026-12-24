@@ -1,6 +1,6 @@
 # Funções usadas pelos outros scripts. Não precisa rodar este arquivo.
-PACOTE=br.launcher.firetv.teste
-SERVICO=$PACOTE/$PACOTE.ServicoVolume
+PACOTE=br.launcher.firetv
+SERVICO=$PACOTE/$PACOTE.Servico
 PASTA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ -z "${1:-}" ]; then
@@ -42,5 +42,5 @@ conectar() {
 # Lista de serviços de acessibilidade ligados, sem o nosso.
 outros_servicos() {
   fire shell settings get secure enabled_accessibility_services | tr -d '\r' | tr ':' '\n' \
-    | grep -v -e "^$PACOTE/" -e '^null$' -e '^$' | paste -sd: - || true
+    | grep -v -e "^$PACOTE/" -e "^$PACOTE.teste/" -e '^null$' -e '^$' | paste -sd: - || true
 }

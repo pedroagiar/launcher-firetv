@@ -1,16 +1,16 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'br.launcher.firetv.teste'
+    namespace 'br.launcher.firetv'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'br.launcher.firetv.teste'
+        applicationId 'br.launcher.firetv'
         // O Fire Stick de 3ª geração roda Fire OS 7, baseado no Android 9 (API 28).
         minSdk 28
         targetSdk 28
-        versionCode 1
-        versionName '0.1'
+        versionCode 2
+        versionName '0.2'
     }
     // Chave só de teste: fixa, para uma versão nova instalar por cima da antiga.
     signingConfigs {
@@ -25,4 +25,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3' // QR code da notícia
 }

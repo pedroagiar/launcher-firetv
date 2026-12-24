@@ -25,9 +25,9 @@ jobs:
       - name: Montar pacote
         run: |
           mkdir pacote
-          cp app/build/outputs/apk/debug/app-debug.apk pacote/teste-launcher.apk
+          cp app/build/outputs/apk/debug/app-debug.apk pacote/launcher.apk
           cp mac/*.sh pacote/
       - uses: actions/upload-artifact@v4
         with:
-          name: teste-launcher
+          name: launcher
           path: pacote

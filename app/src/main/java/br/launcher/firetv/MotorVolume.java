@@ -1,4 +1,4 @@
-package br.launcher.firetv.teste;
+package br.launcher.firetv;
 
 import android.content.Context;
 import android.content.SharedPreferences;

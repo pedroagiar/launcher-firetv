@@ -1,4 +1,4 @@
-package br.launcher.firetv.teste;
+package br.launcher.firetv;
 
 import android.content.Context;
 import android.util.Log;
@@ -22,11 +22,11 @@ final class Registro {
         String hora = new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date());
         linhas.addLast(hora + "  " + texto);
         while (linhas.size() > MAX) linhas.removeFirst();
-        Log.i("LauncherTeste", texto);
+        Log.i("Launcher", texto);
         try (FileOutputStream f = c.openFileOutput("relatorio.txt", Context.MODE_PRIVATE)) {
             f.write(String.join("\n", linhas).concat("\n").getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) {
-            Log.w("LauncherTeste", "relatório não gravado", e);
+            Log.w("Launcher", "relatório não gravado", e);
         }
         Runnable r = aoMudar;
         if (r != null) r.run();

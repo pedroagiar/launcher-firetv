@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app">Teste do Launcher</string>
-    <string name="servico">Volume do Launcher</string>
-    <string name="servico_desc">Usa os botões de volume do controle para baixar o som do Fire Stick. Não lê o que aparece na tela.</string>
+    <string name="app">Launcher</string>
+    <string name="servico">Botões do Launcher</string>
+    <string name="servico_desc">Usa os botões do controle para mudar o volume e abrir o Launcher. Não lê o que aparece na tela.</string>
 </resources>

@@ -10,10 +10,10 @@
         android:banner="@drawable/banner"
         android:icon="@drawable/icone"
         android:label="@string/app"
-        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        android:theme="@style/Tema">
 
         <activity
-            android:name=".TelaTeste"
+            android:name=".Inicio"
             android:exported="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize"
             android:launchMode="singleTask">
@@ -24,8 +24,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".TodosApps"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize" />
+
         <service
-            android:name=".ServicoVolume"
+            android:name=".Servico"
             android:exported="true"
             android:label="@string/servico"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
