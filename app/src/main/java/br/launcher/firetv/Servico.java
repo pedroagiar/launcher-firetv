@@ -12,6 +12,7 @@ import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.WindowManager;
@@ -48,6 +49,7 @@ public class Servico extends AccessibilityService {
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
         if (r != null) telaOriginal = r.activityInfo.packageName;
         Registro.add(this, "Tela inicial original: " + telaOriginal);
+        garantirAlarmeRapido();
         MotorVolume.get(this).iniciar();
         Registro.add(this, "Serviço ligado. Volume: " + MotorVolume.get(this).estado());
         // Fire Stick acabou de ligar: começa já no nosso launcher.
@@ -147,8 +149,22 @@ public class Servico extends AccessibilityService {
      * O instalar.sh zera a espera mínima dos alarmes (min_futurity).
      */
     private void chamarInicio() {
+        garantirAlarmeRapido();
         chamadoEm = SystemClock.elapsedRealtime();
         alarme().setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, chamadoEm, pedido());
+    }
+
+    /** O sistema pode apagar o ajuste do instalar.sh. A permissão para regravar também vem de lá. */
+    private void garantirAlarmeRapido() {
+        String chave = "alarm_manager_constants", v = Settings.Global.getString(getContentResolver(), chave);
+        if (v != null && ("," + v + ",").contains(",min_futurity=0,")) return;
+        try {
+            Settings.Global.putString(getContentResolver(), chave,
+                    v == null || v.isEmpty() ? "min_futurity=0" : v + ",min_futurity=0");
+            Registro.add(this, "Alarme rápido regravado");
+        } catch (SecurityException e) {
+            Registro.add(this, "Sem permissão para o alarme rápido: a volta leva 5 s");
+        }
     }
 
     private AlarmManager alarme() { return (AlarmManager) getSystemService(ALARM_SERVICE); }

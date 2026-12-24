@@ -37,7 +37,7 @@ O Fire Stick trava o volume do HDMI no máximo, então o app aplica um ganho neg
 
 O Fire OS não entrega o botão Home aos apps. O `Servico` percebe a tela da Amazon e chama a
 nossa com um alarme do sistema, porque o Android segura por 5 segundos as telas abertas por
-apps logo depois do Home. Para o alarme ser imediato, o `instalar.sh` põe `min_futurity=0` em
+apps logo depois do Home. Para o alarme ser imediato, o app mantém `min_futurity=0` em
 `alarm_manager_constants`; o `desinstalar.sh` desfaz.
 
 `app/teste.keystore` é uma chave só de uso pessoal. Fonte Inter sob a licença OFL.

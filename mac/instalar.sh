@@ -13,6 +13,7 @@ fire shell settings put secure enabled_accessibility_services "${OUTROS:+$OUTROS
 fire shell settings put secure accessibility_enabled 1
 
 # Deixa o launcher abrir na hora depois do Home, em vez de esperar 5 segundos.
+fire shell pm grant "$PACOTE" android.permission.WRITE_SECURE_SETTINGS || true
 ALARMES="$(outros_alarmes)"
 fire shell settings put global alarm_manager_constants "'${ALARMES:+$ALARMES,}min_futurity=0'"
 
