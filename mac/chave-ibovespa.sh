@@ -11,6 +11,5 @@ if ! [[ "$CHAVE" =~ ^[A-Za-z0-9._-]{8,200}$ ]]; then
 fi
 conectar "$1"
 printf '%s' "$CHAVE" | fire shell "run-as $PACOTE sh -c 'mkdir -p files; cat > files/brapi.txt'"
-fire shell am force-stop "$PACOTE"
-fire shell am start -n "$PACOTE/.Inicio" >/dev/null
-echo "Pronto. O Ibovespa aparece em instantes."
+# Sem force-stop: ele desligaria o serviço que cuida do volume e do Home.
+echo "Pronto. O Ibovespa aparece em até 10 minutos, com o launcher aberto na TV."

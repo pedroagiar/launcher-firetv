@@ -54,6 +54,19 @@ adb shell run-as $P cat files/dados.json | python3 -c "
 import json,sys; d=json.load(sys.stdin); d.pop('clima',None); print(json.dumps(d,ensure_ascii=False,indent=1))"
 echo "=== MEMORIA"
 adb shell dumpsys meminfo $P | grep -E 'TOTAL|Graphics' | head -3
+echo "=== PRINTS DE EXEMPLO"
+adb shell svc wifi disable; adb shell svc data disable; sleep 3
+adb shell run-as $P cat files/dados.json | python3 testes/exemplo.py > /tmp/ex.json
+adb push /tmp/ex.json /data/local/tmp/ex.json >/dev/null; adb shell chmod 644 /data/local/tmp/ex.json
+adb shell "run-as $P sh -c 'cat /data/local/tmp/ex.json > files/dados.json'"
+adb shell "run-as $P kill -9 $(adb shell pidof $P | tr -d '\r')"; sleep 3
+adb shell am start -n $P/.Inicio >/dev/null; sleep 5; foto I
+tecla DPAD_RIGHT DPAD_RIGHT; foto J
+tecla DPAD_RIGHT; foto K
+tecla DPAD_LEFT DPAD_CENTER; sleep 1; foto L
+tecla BACK; (sleep 4; foto M) & botoes voltar voltar voltar; wait
+adb shell am force-stop $P; sleep 2
+echo "Serviço depois de force-stop: [$(adb shell settings get secure enabled_accessibility_services)]"
 bash /tmp/pacote/desinstalar.sh 127.0.0.1 | tail -1; adb shell settings get global alarm_manager_constants
 echo "=== FALHAS"
 adb logcat -d -s AndroidRuntime:E | grep -A15 "Process: $P" || echo nenhuma
