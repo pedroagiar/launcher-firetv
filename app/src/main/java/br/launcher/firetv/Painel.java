@@ -105,16 +105,16 @@ final class Painel extends LinearLayout {
     }
 
     private void economia() {
-        linhaEconomia("Dólar", "dolar", "R$ ", 2);
-        linhaEconomia("Euro", "euro", "R$ ", 2);
-        linhaEconomia("Ibovespa", "ibovespa", "", 0);
+        cotacao("Dólar", "dolar", "R$ ", 2);
+        cotacao("Euro", "euro", "R$ ", 2);
+        cotacao("Ibovespa", "ibovespa", "", 0);
         JSONObject s = dados.ler("selic");
         linhaEconomia("Selic", s == null ? null : Dados.numero(s.optDouble("valor"), 2) + "%", "ao ano", Ui.CINZA);
-        linhaEconomia("Bitcoin", "bitcoin", "R$ ", 0);
-        linhaEconomia("Ethereum", "ethereum", "R$ ", 0);
+        cotacao("Bitcoin", "bitcoin", "R$ ", 0);
+        cotacao("Ethereum", "ethereum", "R$ ", 0);
     }
 
-    private void linhaEconomia(String nome, String chave, String antes, int casas) {
+    private void cotacao(String nome, String chave, String antes, int casas) {
         JSONObject o = dados.ler(chave);
         if (o == null) {
             linhaEconomia(nome, null, "", Ui.CINZA);
