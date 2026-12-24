@@ -59,7 +59,7 @@ adb shell svc wifi disable; adb shell svc data disable; sleep 3
 adb shell run-as $P cat files/dados.json | python3 testes/exemplo.py > /tmp/ex.json
 adb push /tmp/ex.json /data/local/tmp/ex.json >/dev/null; adb shell chmod 644 /data/local/tmp/ex.json
 adb shell "run-as $P sh -c 'cat /data/local/tmp/ex.json > files/dados.json'"
-adb shell "run-as $P kill -9 $(adb shell pidof $P | tr -d '\r')"; sleep 3
+adb shell "kill -9 \$(pidof $P)" || true; sleep 3   # sem force-stop, que desligaria o serviço
 adb shell am start -n $P/.Inicio >/dev/null; sleep 5; foto I
 tecla DPAD_RIGHT DPAD_RIGHT; foto J
 tecla DPAD_RIGHT; foto K
