@@ -52,7 +52,7 @@ final class Dados {
         },
         {
             {"g1", "https://g1.globo.com/rss/g1/rj/rio-de-janeiro/", ""},
-            {"g1", "https://g1.globo.com/rss/g1/", "g1.globo.com/rj/"},
+            {"g1", "https://g1.globo.com/rss/g1/", "g1.globo.com/rj/rio-de-janeiro/"},
         },
     };
     private static final long DIA = 24 * 3600_000L;
