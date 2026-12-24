@@ -58,7 +58,7 @@ public class TodosApps extends Activity {
             Apps.App a = todos.get(i);
             if (i % COLUNAS == 0) {
                 fila = Ui.pilha(this, false);
-                fila.setPadding(0, px(36), 0, 0);
+                fila.setPadding(0, px(44), 0, 0);
                 t.addView(fila, Ui.lp(MATCH_PARENT, WRAP_CONTENT));
             }
             LinearLayout item = Ui.pilha(this, true);

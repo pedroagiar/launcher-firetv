@@ -63,7 +63,7 @@ final class Bloco extends FrameLayout {
 
     @Override protected void onFocusChanged(boolean tem, int d, android.graphics.Rect r) {
         super.onFocusChanged(tem, d, r);
-        animate().scaleX(tem ? 1.06f : 1).scaleY(tem ? 1.06f : 1).setDuration(120);
+        animate().scaleX(tem ? 1.04f : 1).scaleY(tem ? 1.04f : 1).setDuration(120);
         invalidate();
     }
 

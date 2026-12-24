@@ -46,7 +46,7 @@ final class Painel extends LinearLayout {
             topo.addView(pontos[i], lp);
         }
         seta = Ui.texto(c, "›", 44, 400, Ui.CINZA);
-        seta.setPadding(px(22), 0, 0, px(6));
+        seta.setPadding(px(22), 0, 0, px(12));
         topo.addView(seta);
         LayoutParams lp = Ui.lp(MATCH_PARENT, px(48));
         lp.bottomMargin = px(16);
@@ -131,7 +131,7 @@ final class Painel extends LinearLayout {
         if (valor == null && nome.equals("Ibovespa")) return; // só aparece com a chave da brapi
         LinearLayout l = linha(62);
         l.addView(Ui.texto(getContext(), nome, 30, 400, Ui.CINZA), Ui.lp(0, WRAP_CONTENT, 1));
-        l.addView(Ui.texto(getContext(), valor == null ? "–" : valor, 30, 500, Ui.BRANCO));
+        l.addView(Ui.numeros(Ui.texto(getContext(), valor == null ? "–" : valor, 30, 500, Ui.BRANCO)));
         l.addView(direita(Ui.texto(getContext(), valor == null ? "" : lado, 26, 400, cor)), Ui.lp(px(120), WRAP_CONTENT));
     }
 
@@ -189,7 +189,7 @@ final class Painel extends LinearLayout {
 
     private static TextView direita(TextView t) {
         t.setGravity(Gravity.END);
-        return t;
+        return Ui.numeros(t);
     }
 
     private ImageView icone(int r) {

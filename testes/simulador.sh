@@ -32,6 +32,7 @@ echo "=== HOME DENTRO DE OUTRO APP"
 adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 3; frente
 (sleep 4; foto G) & botoes voltar voltar voltar; wait
 botoes home; sleep 2; frente
+botoes home_longo; sleep 2; frente                 # segurar abre a tela original
 echo "=== RELATORIO"
 adb shell run-as $P cat files/relatorio.txt
 echo "=== DADOS"

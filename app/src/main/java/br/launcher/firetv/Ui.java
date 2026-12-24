@@ -39,6 +39,11 @@ final class Ui {
         t.setTypeface(fonte(c, peso));
         t.setTextColor(cor);
         t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    /** Algarismos de largura igual, para colunas de números e o relógio. */
+    static TextView numeros(TextView t) {
         t.setFontFeatureSettings("tnum");
         return t;
     }
@@ -57,7 +62,12 @@ final class Ui {
     }
 
     static LinearLayout pilha(Context c, boolean vertical) {
-        LinearLayout l = new LinearLayout(c);
+        LinearLayout l = new LinearLayout(c) {
+            // O padrão do Android estica os filhos na largura; aqui cada um ocupa só o que precisa.
+            @Override protected LayoutParams generateDefaultLayoutParams() {
+                return new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+            }
+        };
         l.setOrientation(vertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         l.setClipChildren(false);
         l.setClipToPadding(false);

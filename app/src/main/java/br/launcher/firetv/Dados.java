@@ -190,6 +190,8 @@ final class Dados {
     }
 
     private static String seguro(String link) {
+        int fim = link.lastIndexOf("*http"); // a Folha embrulha o link num redirecionador
+        if (fim > 0) link = link.substring(fim + 1);
         return link.startsWith("http://") ? "https://" + link.substring(7) : link;
     }
 
@@ -201,6 +203,7 @@ final class Dados {
     /** Fica só com o começo do resumo, cortado em fim de frase ou de palavra. */
     static String lead(String s, String titulo) {
         s = s.replaceAll("(?i)\\s*(O post .* apareceu primeiro em .*|The post .* appeared first on .*|Leia mais \\(.*)$", "").trim();
+        s = s.replaceFirst("^Forbes, a mais conceituada revista de negócios e economia do mundo\\.?\\s*", "");
         if (s.startsWith(titulo)) s = s.substring(titulo.length()).trim();
         if (s.length() <= 280) return s;
         String corte = s.substring(0, 280);

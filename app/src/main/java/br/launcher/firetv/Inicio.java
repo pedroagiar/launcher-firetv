@@ -40,7 +40,7 @@ public class Inicio extends Activity {
     private boolean buscando;
 
     private View telaInicial;
-    private LinearLayout telaNoticia;
+    private View telaNoticia;
     private TextView hora, dia, temp, frase;
     private ImageView iconeTempo;
     private final Linha[] linhas = new Linha[3];
@@ -161,12 +161,12 @@ public class Inicio extends Activity {
 
         LinearLayout topo = Ui.pilha(this, false);
         LinearLayout esq = Ui.pilha(this, true);
-        hora = Ui.texto(this, "", 128, 600, Ui.BRANCO);
+        hora = Ui.numeros(Ui.texto(this, "", 128, 600, Ui.BRANCO));
         hora.setLetterSpacing(-0.04f);
         hora.setGravity(Gravity.CENTER_VERTICAL);
         esq.addView(hora, Ui.lp(WRAP_CONTENT, px(128)));
         dia = Ui.texto(this, "", 32, 400, Ui.CINZA);
-        dia.setPadding(0, px(14), 0, 0);
+        dia.setPadding(0, px(20), 0, 0);
         esq.addView(dia);
         topo.addView(esq, Ui.lp(0, WRAP_CONTENT, 1));
         LinearLayout dir = Ui.pilha(this, true);
@@ -181,7 +181,7 @@ public class Inicio extends Activity {
         agora.addView(temp);
         dir.addView(agora, Ui.lp(WRAP_CONTENT, px(128)));
         frase = Ui.texto(this, "", 32, 400, Ui.CINZA);
-        frase.setPadding(0, px(14), 0, 0);
+        frase.setPadding(0, px(20), 0, 0);
         dir.addView(frase);
         topo.addView(dir);
         t.addView(topo, Ui.lp(MATCH_PARENT, WRAP_CONTENT));
@@ -268,11 +268,10 @@ public class Inicio extends Activity {
 
     // ---------- notícia aberta
 
-    private LinearLayout montarNoticia() {
+    private View montarNoticia() {
         LinearLayout t = Ui.pilha(this, false);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setPadding(px(96), px(64), px(96), px(64));
-        t.setFocusable(true);
         LinearLayout txt = Ui.pilha(this, true);
         nTitulo = Ui.linhas(Ui.texto(this, "", 72, 600, Ui.BRANCO), 5);
         nTitulo.setLetterSpacing(-0.03f);
@@ -296,7 +295,14 @@ public class Inicio extends Activity {
         LinearLayout.LayoutParams lp = Ui.lp(px(304), WRAP_CONTENT);
         lp.leftMargin = px(140);
         t.addView(lado, lp);
-        return t;
+
+        FrameLayout f = new FrameLayout(this);
+        f.setFocusable(true);
+        f.addView(t);
+        TextView voltar = Ui.texto(this, "‹  Voltar", 30, 400, Ui.CINZA);
+        voltar.setPadding(px(96), px(76), 0, 0);
+        f.addView(voltar, new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
+        return f;
     }
 
     private void abrir(int i) {
