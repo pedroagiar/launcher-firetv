@@ -55,7 +55,7 @@ import json,sys; d=json.load(sys.stdin); d.pop('clima',None); print(json.dumps(d
 echo "=== MEMORIA"
 adb shell dumpsys meminfo $P | grep -E 'TOTAL|Graphics' | head -3
 echo "=== PRINTS DE EXEMPLO"
-adb shell svc wifi disable; adb shell svc data disable; sleep 3
+adb shell svc wifi disable || true; adb shell svc data disable || true; sleep 3   # "svc" sai com erro mesmo quando funciona
 adb shell run-as $P cat files/dados.json | python3 testes/exemplo.py > /tmp/ex.json
 adb push /tmp/ex.json /data/local/tmp/ex.json >/dev/null; adb shell chmod 644 /data/local/tmp/ex.json
 adb shell "run-as $P sh -c 'cat /data/local/tmp/ex.json > files/dados.json'"
